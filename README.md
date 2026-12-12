@@ -1,15 +1,20 @@
 # Codeforces Problem Recommender (in progress)
 
-Recommends Codeforces problems by predicting how likely a user is to solve them.
+Predicts whether a user will solve a problem on the first try, to recommend suitably challenging problems.
 
-## Done so far
-- Collected 228,221 submissions from 500 rated users using the Codeforces API
-- Stored the data in SQLite
+## Data
+228,221 submissions from 500 users, giving 90,509 user-problem pairs (430 users).
+
+## Results (time-based split: oldest 80% train, newest 20% test)
+| Model | AUC | Log loss |
+|---|---|---|
+| Rating gap only | 0.597 | 0.662 |
+| Logistic regression | 0.639 | 0.643 |
+| Gradient boosting | 0.643 | 0.638 |
+
+## Limitations
+- Only recently active rated users are sampled.
+- Problem ratings are assigned after contests, so contest-time attempts use later information.
 
 ## Next
-- Build features and a rating-gap baseline
-- Train and evaluate models
-- Deploy as a web app
-
-## Limitation
-The sample includes only recently active rated users.
+Calibration check, recommendation script, web app, deployment.
