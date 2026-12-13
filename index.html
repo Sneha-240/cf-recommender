@@ -6,21 +6,32 @@
   <title>Codeforces Recommender</title>
   <style>
     body { font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
-    input, button { font-size: 16px; padding: 8px; }
+    input, select, button { font-size: 16px; padding: 8px; margin-bottom: 8px; }
     li { margin: 10px 0; }
   </style>
 </head>
 <body>
   <h1>Codeforces Recommender</h1>
-  <p>Enter your handle to get problems worth practising.</p>
+  <p>Enter your handle and pick a topic to practise.</p>
   <form id="form">
     <input id="handle" placeholder="Codeforces handle" required>
+    <select id="topic">
+      <option value="">All topics</option>
+    </select>
     <button>Recommend</button>
   </form>
   <p id="status"></p>
   <ol id="list"></ol>
 
   <script>
+    const topics = ["implementation", "math", "greedy", "dp", "data structures",
+      "brute force", "constructive algorithms", "graphs", "sortings",
+      "binary search", "dfs and similar", "trees", "strings", "number theory",
+      "combinatorics", "geometry", "bitmasks", "two pointers", "dsu",
+      "shortest paths", "probabilities", "divide and conquer", "hashing", "games"];
+    const select = document.getElementById("topic");
+    for (const t of topics) select.add(new Option(t, t));
+
     const form = document.getElementById("form");
     const status = document.getElementById("status");
     const list = document.getElementById("list");
@@ -33,12 +44,14 @@
       status.textContent = "Finding problems...";
       button.disabled = true;
       try {
-        const res = await fetch("/recommend/" + encodeURIComponent(handle));
+        let url = "/recommend/" + encodeURIComponent(handle);
+        if (select.value) url += "?topic=" + encodeURIComponent(select.value);
+        const res = await fetch(url);
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail);
         status.textContent = data.problems.length
           ? "Your rating: " + data.rating
-          : "No suitable problems found.";
+          : "No suitable problems found. Try another topic.";
         for (const p of data.problems) {
           const li = document.createElement("li");
           const a = document.createElement("a");
