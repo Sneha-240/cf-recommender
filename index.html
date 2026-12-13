@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codeforces Recommender</title>
+  <style>
+    body { font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    input, button { font-size: 16px; padding: 8px; }
+    li { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <h1>Codeforces Recommender</h1>
+  <p>Enter your handle to get problems worth practising.</p>
+  <form id="form">
+    <input id="handle" placeholder="Codeforces handle" required>
+    <button>Recommend</button>
+  </form>
+  <p id="status"></p>
+  <ol id="list"></ol>
+
+  <script>
+    const form = document.getElementById("form");
+    const status = document.getElementById("status");
+    const list = document.getElementById("list");
+    const button = form.querySelector("button");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const handle = document.getElementById("handle").value.trim();
+      list.innerHTML = "";
+      status.textContent = "Finding problems...";
+      button.disabled = true;
+      try {
+        const res = await fetch("/recommend/" + encodeURIComponent(handle));
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail);
+        status.textContent = data.problems.length
+          ? "Your rating: " + data.rating
+          : "No suitable problems found.";
+        for (const p of data.problems) {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = p.link;
+          a.target = "_blank";
+          a.textContent = p.name;
+          li.append(a, ` (rated ${p.rating}, ${Math.round(p.chance * 100)}% chance)`);
+          list.append(li);
+        }
+      } catch (err) {
+        status.textContent = "Could not get recommendations. " + err.message;
+      }
+      button.disabled = false;
+    });
+  </script>
+</body>
+</html>
