@@ -16,5 +16,8 @@ Predicts whether a user will solve a problem on the first try, to recommend suit
 - Only recently active rated users are sampled.
 - Problem ratings are assigned after contests, so contest-time attempts use later information.
 
+**Live demo:** https://codeforces-recommender.onrender.com
+(free hosting, so the first load can be slow)
+
 ## Next
-Calibration check, recommendation script, web app, deployment.
+Validation and tuning, feature importance, better topic variety, user feedback.
