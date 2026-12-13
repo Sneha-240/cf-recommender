@@ -1,4 +1,4 @@
-import sys, time
+import sys, time, threading
 from functools import lru_cache
 import joblib
 import pandas as pd
@@ -7,12 +7,20 @@ import requests
 saved = joblib.load("model.joblib")
 model, features = saved["model"], saved["features"]
 
+lock = threading.Lock()  # one Codeforces request at a time
+
 def call(method, **params):
-    time.sleep(2.1)
-    r = requests.get("https://codeforces.com/api/" + method, params=params, timeout=120).json()
-    if r["status"] != "OK":
-        raise ValueError(r.get("comment"))
-    return r["result"]
+    for attempt in range(4):
+        with lock:
+            time.sleep(2.1)
+            r = requests.get("https://codeforces.com/api/" + method,
+                             params=params, timeout=120).json()
+        if r["status"] == "OK":
+            return r["result"]
+        if "limit" not in r.get("comment", "").lower():
+            break  # a real error, such as a wrong handle
+        time.sleep(3 * (attempt + 1))  # wait longer each time
+    raise ValueError(r.get("comment"))
 
 @lru_cache(maxsize=1)  # download the problem list only once per run
 def problemset():
